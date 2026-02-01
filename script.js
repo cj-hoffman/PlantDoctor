@@ -21,6 +21,8 @@ const confidenceScore = document.getElementById('confidenceScore');
 
 // Global variables
 let selectedImage = null;
+let cameraStream = null;
+let currentCamera = 'environment'; // 'environment' for back camera, 'user' for front camera
 
 // Initialize app
 document.addEventListener('DOMContentLoaded', function() {
@@ -36,6 +38,13 @@ document.addEventListener('DOMContentLoaded', function() {
         console.log('💡 To set API key: setApiKey("your-openai-api-key-here")');
         console.log('💡 Or run: node setup-dev.js to regenerate config from .env');
     }
+    
+    // Cleanup camera when page unloads
+    window.addEventListener('beforeunload', function() {
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(track => track.stop());
+        }
+    });
 });
 
 // Helper function to manually set API key in browser
@@ -89,25 +98,96 @@ function setupImageUpload() {
 
 // Open camera function
 function openCamera() {
-    // Check if device supports camera
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        // Try to access camera directly
-        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
-            .then(function(stream) {
-                // Stop the stream immediately (we just wanted to check permissions)
-                stream.getTracks().forEach(track => track.stop());
-                // Now trigger the camera input
-                cameraInput.click();
-            })
-            .catch(function(error) {
-                console.log('Camera access denied or not available:', error);
-                // Fallback to camera input
-                cameraInput.click();
-            });
-    } else {
-        // Fallback for older browsers
-        cameraInput.click();
+    const modal = document.getElementById('cameraModal');
+    const video = document.getElementById('cameraVideo');
+    
+    // Show the modal
+    modal.style.display = 'flex';
+    
+    // Start camera stream
+    startCameraStream();
+}
+
+// Start camera stream
+function startCameraStream() {
+    const video = document.getElementById('cameraVideo');
+    
+    // Stop any existing stream
+    if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
     }
+    
+    // Request camera access
+    navigator.mediaDevices.getUserMedia({ 
+        video: { 
+            facingMode: currentCamera,
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+        } 
+    })
+    .then(function(stream) {
+        cameraStream = stream;
+        video.srcObject = stream;
+        console.log('✅ Camera started successfully');
+    })
+    .catch(function(error) {
+        console.error('❌ Camera access denied:', error);
+        showNotification('Camera access denied. Please allow camera permissions.', 'error');
+        closeCamera();
+    });
+}
+
+// Close camera modal
+function closeCamera() {
+    const modal = document.getElementById('cameraModal');
+    const video = document.getElementById('cameraVideo');
+    
+    // Stop camera stream
+    if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+    }
+    
+    // Hide modal
+    modal.style.display = 'none';
+    video.srcObject = null;
+}
+
+// Capture photo from camera
+function capturePhoto() {
+    const video = document.getElementById('cameraVideo');
+    const canvas = document.getElementById('cameraCanvas');
+    const context = canvas.getContext('2d');
+    
+    // Set canvas dimensions to match video
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    
+    // Draw current video frame to canvas
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    
+    // Convert canvas to blob
+    canvas.toBlob(function(blob) {
+        // Create a file from the blob
+        const file = new File([blob], 'camera-photo.jpg', { type: 'image/jpeg' });
+        
+        // Close camera modal
+        closeCamera();
+        
+        // Handle the captured photo
+        handleImageFile(file);
+    }, 'image/jpeg', 0.9);
+}
+
+// Switch between front and back camera
+function switchCamera() {
+    // Toggle camera
+    currentCamera = currentCamera === 'environment' ? 'user' : 'environment';
+    
+    // Restart camera with new facing mode
+    startCameraStream();
+    
+    console.log('📸 Switched to', currentCamera === 'environment' ? 'back' : 'front', 'camera');
 }
 
 function handleImageSelect(e) {
