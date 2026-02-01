@@ -1,22 +1,19 @@
-// Auto-generated from .env file - API key should be loaded from environment
-// This file should only contain environment variable loading, not hardcoded keys
 
-// Load API key from environment variables
-let API_KEY = '';
+// Auto-generated from .env file - contains API key for browser development
+const API_KEY = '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';
+const API_URL = 'https://api.openai.com/v1/chat/completions';
 
-// Function to get API key from .env or environment
+// Make available globally
+if (typeof window !== 'undefined') {
+    window.API_KEY = API_KEY;
+    window.API_URL = API_URL;
+}
+
+// Also provide get function
 function getApiKey() {
-    // In browser, this should be set by the main config.js
-    if (typeof window !== 'undefined' && window.getApiKey) {
-        return window.getApiKey();
-    }
     return API_KEY;
 }
 
-const API_URL = " https://api.openai.com/v1/chat/completions\;
-
-// Make available globally
-if (typeof window !== \undefined\) {
- window.getApiKey = getApiKey;
- window.API_URL = API_URL;
+if (typeof window !== 'undefined') {
+    window.getApiKey = getApiKey;
 }

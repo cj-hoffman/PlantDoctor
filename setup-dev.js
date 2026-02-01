@@ -13,29 +13,25 @@ if (fs.existsSync(envPath)) {
     if (match && match[1]) {
         const apiKey = match[1].trim();
         
-        // Create a temporary config file that references environment variables
+        // Create a temporary config file with the API key for browser usage
         const configContent = `
-// Auto-generated from .env file - API key should be loaded from environment
-// This file should only contain environment variable loading, not hardcoded keys
-
-// Load API key from environment variables
-let API_KEY = '';
-
-// Function to get API key from .env or environment
-function getApiKey() {
-    // In browser, this should be set by the main config.js
-    if (typeof window !== 'undefined' && window.getApiKey) {
-        return window.getApiKey();
-    }
-    return API_KEY;
-}
-
+// Auto-generated from .env file - contains API key for browser development
+const API_KEY = '${apiKey}';
 const API_URL = 'https://api.openai.com/v1/chat/completions';
 
 // Make available globally
 if (typeof window !== 'undefined') {
-    window.getApiKey = getApiKey;
+    window.API_KEY = API_KEY;
     window.API_URL = API_URL;
+}
+
+// Also provide get function
+function getApiKey() {
+    return API_KEY;
+}
+
+if (typeof window !== 'undefined') {
+    window.getApiKey = getApiKey;
 }
 `;
         
