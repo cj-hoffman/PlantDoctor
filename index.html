@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Doctor - AI Plant Diagnosis</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-leaf"></i>
+                    <h1>Plant Doctor</h1>
+                </div>
+                <p class="tagline">Snap a photo, get instant plant diagnosis</p>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="app-container">
+                <div class="upload-section">
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-content">
+                            <div class="camera-icon-wrapper">
+                                <i class="fas fa-camera-retro"></i>
+                            </div>
+                            <h3>Take a Photo of Your Plant</h3>
+                            <p>Our AI analyzes visual signs to diagnose plant problems instantly</p>
+                            <input type="file" id="imageInput" accept="image/*" hidden>
+                            <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+                            <div class="upload-buttons">
+                                <button class="primary-upload-btn" onclick="openCamera()">
+                                    <i class="fas fa-camera"></i>
+                                    Take Photo
+                                </button>
+                                <button class="secondary-upload-btn" onclick="document.getElementById('imageInput').click()">
+                                    <i class="fas fa-image"></i>
+                                    Choose from Gallery
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="image-preview" id="imagePreview" style="display: none;">
+                        <img id="previewImg" src="" alt="Plant photo">
+                        <button class="remove-image" onclick="removeImage()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="quick-info-section" id="quickInfoSection" style="display: none;">
+                    <div class="quick-info-header">
+                        <h3><i class="fas fa-info-circle"></i> Quick Details (Optional)</h3>
+                        <p>Help our AI provide more accurate diagnosis</p>
+                    </div>
+                    <div class="quick-info-grid">
+                        <div class="quick-info-item">
+                            <label for="plantType">Plant Type</label>
+                            <input type="text" id="plantType" name="plantType" placeholder="e.g., Monstera, Snake Plant">
+                        </div>
+                        <div class="quick-info-item">
+                            <label for="plantAge">Plant Age</label>
+                            <select id="plantAge" name="plantAge">
+                                <option value="">Select age</option>
+                                <option value="seedling">Seedling (0-3 months)</option>
+                                <option value="young">Young (3-12 months)</option>
+                                <option value="mature">Mature (1-3 years)</option>
+                                <option value="established">Established (3+ years)</option>
+                            </select>
+                        </div>
+                        <div class="quick-info-item">
+                            <label for="recentActivity">Recent Activity</label>
+                            <select id="recentActivity" name="recentActivity">
+                                <option value="">Select recent activity</option>
+                                <option value="repotted">Recently repotted</option>
+                                <option value="fertilized">Recently fertilized</option>
+                                <option value="moved">Recently moved location</option>
+                                <option value="pruned">Recently pruned</option>
+                                <option value="pest-treated">Recently treated for pests</option>
+                                <option value="no-changes">No recent changes</option>
+                            </select>
+                        </div>
+                        <div class="quick-info-item">
+                            <label for="rainExposure">Recent Rain Exposure</label>
+                            <select id="rainExposure" name="rainExposure">
+                                <option value="">Select rain exposure</option>
+                                <option value="heavy-rain">Heavy rain (past week)</option>
+                                <option value="moderate-rain">Moderate rain (past week)</option>
+                                <option value="light-rain">Light rain (past week)</option>
+                                <option value="no-rain">No rain (past 2+ weeks)</option>
+                                <option value="indoor">Indoors (no rain exposure)</option>
+                            </select>
+                        </div>
+                        <div class="quick-info-item">
+                            <label for="sunlightHours">Daily Sunlight Hours</label>
+                            <select id="sunlightHours" name="sunlightHours">
+                                <option value="">Select sunlight hours</option>
+                                <option value="0-2">0-2 hours</option>
+                                <option value="2-4">2-4 hours</option>
+                                <option value="4-6">4-6 hours</option>
+                                <option value="6-8">6-8 hours</option>
+                                <option value="8+">8+ hours</option>
+                                <option value="indirect">Mostly indirect light</option>
+                            </select>
+                        </div>
+                        <div class="quick-info-item">
+                            <label for="problemType">What's wrong?</label>
+                            <select id="problemType" name="problemType">
+                                <option value="">Select issue</option>
+                                <option value="yellowing">Yellowing leaves</option>
+                                <option value="spots">Brown/Black spots</option>
+                                <option value="drooping">Drooping/Wilting</option>
+                                <option value="pests">Pests visible</option>
+                                <option value="growth">Slow growth</option>
+                                <option value="other">Other issue</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detailed-info-section" id="detailedInfoSection" style="display: none;">
+                    <div class="detailed-info-header">
+                        <h3><i class="fas fa-info-circle"></i> Detailed Plant Information</h3>
+                        <p>Help our AI provide the most accurate diagnosis</p>
+                    </div>
+                    <div class="detailed-info-grid">
+                        <div class="detailed-info-item">
+                            <label for="detailedPlantAge">Plant Age</label>
+                            <select id="detailedPlantAge" name="detailedPlantAge">
+                                <option value="">Select age</option>
+                                <option value="seedling">Seedling (0-3 months)</option>
+                                <option value="young">Young (3-12 months)</option>
+                                <option value="mature">Mature (1-3 years)</option>
+                                <option value="established">Established (3+ years)</option>
+                            </select>
+                        </div>
+                        <div class="detailed-info-item">
+                            <label for="soilType">Soil Type</label>
+                            <select id="soilType" name="soilType">
+                                <option value="">Select soil type</option>
+                                <option value="potting-mix">Standard Potting Mix</option>
+                                <option value="cactus-mix">Cactus/Succulent Mix</option>
+                                <option value="orchid-mix">Orchid Mix</option>
+                                <option value="clay">Clay Soil</option>
+                                <option value="sandy">Sandy Soil</option>
+                                <option value="loamy">Loamy Soil</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="detailed-info-item">
+                            <label for="wateringFrequency">Watering Frequency</label>
+                            <select id="wateringFrequency" name="wateringFrequency">
+                                <option value="">Select frequency</option>
+                                <option value="daily">Daily</option>
+                                <option value="every-2-3-days">Every 2-3 days</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="bi-weekly">Bi-weekly</option>
+                                <option value="monthly">Monthly</option>
+                                <option value="rarely">Rarely (as needed)</option>
+                            </select>
+                        </div>
+                        <div class="detailed-info-item">
+                            <label for="sunlight">Sunlight Exposure</label>
+                            <select id="sunlight" name="sunlight">
+                                <option value="">Select sunlight level</option>
+                                <option value="full-sun">Full Sun (6+ hours)</option>
+                                <option value="partial-sun">Partial Sun (4-6 hours)</option>
+                                <option value="partial-shade">Partial Shade (2-4 hours)</option>
+                                <option value="full-shade">Full Shade (less than 2 hours)</option>
+                                <option value="indirect-bright">Bright Indirect Light</option>
+                                <option value="indirect-low">Low Indirect Light</option>
+                            </select>
+                        </div>
+                        <div class="detailed-info-item">
+                            <label for="location">Plant Location</label>
+                            <select id="location" name="location">
+                                <option value="">Select location</option>
+                                <option value="indoors">Indoors</option>
+                                <option value="outdoors">Outdoors</option>
+                                <option value="greenhouse">Greenhouse</option>
+                                <option value="balcony">Balcony</option>
+                            </select>
+                        </div>
+                        <div class="detailed-info-item full-width">
+                            <label for="problemDescription">Detailed Problem Description</label>
+                            <textarea id="problemDescription" name="problemDescription" rows="4" placeholder="Describe the issues you're noticing in detail - e.g., when symptoms started, progression, affected areas, etc."></textarea>
+                        </div>
+                        <div class="detailed-info-item full-width">
+                            <label for="additionalInfo">Additional Care Information</label>
+                            <textarea id="additionalInfo" name="additionalInfo" rows="3" placeholder="Recent changes to care routine, fertilization schedule, repotting, environmental changes, etc."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-section" id="actionSection" style="display: none;">
+                    <button class="analyze-btn" id="analyzeBtn" onclick="analyzePlant()">
+                        <i class="fas fa-search"></i>
+                        Analyze Plant Health
+                    </button>
+                    <div class="info-buttons">
+                        <button class="quick-details-btn" id="quickDetailsBtn" onclick="toggleQuickDetails()">
+                            <i class="fas fa-sliders-h"></i>
+                            Add Quick Details
+                        </button>
+                        <button class="detailed-info-btn" id="detailedInfoBtn" onclick="toggleDetailedInfo()">
+                            <i class="fas fa-clipboard-list"></i>
+                            Add Detailed Information
+                        </button>
+                    </div>
+                </div>
+                <div class="results-section" id="resultsSection" style="display: none;">
+                    <div class="loading" id="loading" style="display: none;">
+                        <div class="loading-animation">
+                            <div class="camera-scanner">
+                                <i class="fas fa-camera"></i>
+                            </div>
+                            <p>Analyzing plant health...</p>
+                            <p class="loading-subtitle">Our AI is examining visual patterns and symptoms</p>
+                        </div>
+                    </div>
+                    
+                    <div class="diagnosis-results" id="diagnosisResults" style="display: none;">
+                        <div class="results-header">
+                            <h2><i class="fas fa-clipboard-check"></i> Plant Health Analysis</h2>
+                            <div class="confidence-score" id="confidenceScore">
+                                <span class="score-label">AI Confidence:</span>
+                                <span class="score-value">95%</span>
+                            </div>
+                        </div>
+                        <div class="result-content" id="resultContent">
+                            <!-- Results will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="config-generated.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
